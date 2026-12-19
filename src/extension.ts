@@ -69,8 +69,9 @@ export function activate(context: vscode.ExtensionContext) {
   const disposable = vscode.commands.registerCommand(
     "com.github.chick-p.vscode-toggle-multilingual-content.toggle",
     async () => {
-      const { uri } = vscode.window.tabGroups.activeTabGroup.activeTab
-        ?.input as Uriable;
+      const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input as
+        Uriable | undefined;
+      const uri = input?.uri;
       if (!uri) {
         return;
       }
