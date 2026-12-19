@@ -29,7 +29,7 @@ jobs:
         env:
           CI: true
 
-      - name: Package a extention
+      - name: Package an extension
         run: |
           pnpm run pkg
           version=$(echo "${GITHUB_REF_NAME}" | sed -E "s/v([0-9.]+)/\1/")
