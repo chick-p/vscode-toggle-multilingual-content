@@ -11,20 +11,22 @@ export async function run(): Promise<void> {
 
   const testsRoot = path.resolve(__dirname, "..");
 
-  try {
-    // Glob test files
-    const jsFiles = new Glob("**/**.test.js", { cwd: testsRoot });
+  // Glob test files
+  const jsFiles = new Glob("**/**.test.js", { cwd: testsRoot });
 
-    for await (const jsFile of jsFiles) {
-      mocha.addFile(path.resolve(testsRoot, jsFile));
-    }
-    mocha.run((failures: number) => {
-      if (failures > 0) {
-        throw new Error(`${failures} tests failed.`);
-      }
-      return;
-    });
-  } catch (err) {
-    console.error(err);
+  for await (const jsFile of jsFiles) {
+    mocha.addFile(path.resolve(testsRoot, jsFile));
   }
+
+  // VS Code exits as soon as this promise settles, so it has to stay pending
+  // until mocha finishes; otherwise test failures never reach the exit code.
+  await new Promise<void>((resolve, reject) => {
+    mocha.run((failures) => {
+      if (failures > 0) {
+        reject(new Error(`${failures} tests failed.`));
+      } else {
+        resolve();
+      }
+    });
+  });
 }
